@@ -10,6 +10,7 @@
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{float}
+\usepackage{placeins}
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage{listings}
@@ -499,17 +500,6 @@ numerical correctness check and received no timing score.
   \end{tabular}
 \end{table}
 
-\subsection{Planted programs: comparing search methods}
-
-We ran each method three times on each of the three planted programs
-using \texttt{gpt-6-luna}. The single-call method proposed one candidate.
-Best of $n$ made 12 independent calls and kept the fastest correct
-candidate. The chain also had 12 calls, but each call received the
-earlier attempts and their results. We included the original version of
-the chain, whose prompt allowed it to stop early. The tool agent chose
-when to inspect, time, or evaluate code and when to finish, with a limit
-of 12 calls.
-
 \begin{table*}[t]
   \centering
   \caption{Planted programs on the L4: re-measured speedup over the reference
@@ -532,6 +522,18 @@ of 12 calls.
     \bottomrule
   \end{tabular}
 \end{table*}
+
+\subsection{Planted programs: comparing search methods}
+
+We ran each method three times on each of the three planted programs
+using \texttt{gpt-6-luna}. The single-call method proposed one candidate.
+Best of $n$ made 12 independent calls and kept the fastest correct
+candidate. The chain also had 12 calls, but each call received the
+earlier attempts and their results. We included the original version of
+the chain, whose prompt allowed it to stop early. The tool agent chose
+when to inspect, time, or evaluate code and when to finish, with a limit
+of 12 calls.
+
 
 Table~\ref{tab:planted} gives the results for all nine runs per method. A single call
 produced a correct rewrite in two of nine runs. Best of
@@ -678,6 +680,7 @@ runs. The tool agent improved on the reference in all four
 transformer-block runs across the two model families.
 
 
+\FloatBarrier
 % ---------------------------------------------------------------------------
 \section{Summary and Discussion}
 % About 1 page.
