@@ -165,9 +165,7 @@ produces one candidate. The single-call, best-of-$n$ and chain methods in
 Section~\ref{sec:evaluation} use it. In the \emph{tool agent}, the model
 chooses its next action itself. Both drivers share the compiler interface,
 the evaluator and the final re-measurement, but they are two complete search
-strategies: the tool agent also gets a different summary of the compiled
-program, can time parts of the program, and can send up to four candidates
-in one turn.
+strategies, described in Section~\ref{sec:policy}.
 
 \begin{figure}[!t]
   \centering
@@ -285,10 +283,9 @@ are therefore evaluated again on the fresh input $x''$, with 50 timing
 rounds. The reported speedup is the best of these re-measured values.
 
 \subsection{LLM policy and prompting}
-The \emph{policy} decides what the model is asked and what is done with its reply. We use two policies, a fixed loop and a tool agent, and three model providers.
-
+\label{sec:policy}
 \paragraph{Fixed loop}
-In the fixed loop, each model call produces one candidate. The prompt
+The prompt
 contains the device, the input shapes, the reference's median latency, the
 truncated StableHLO and optimized HLO, and the reference source. After the
 first attempt, the prompt also lists every earlier attempt with its source,
