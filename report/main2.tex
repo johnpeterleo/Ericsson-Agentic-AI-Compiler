@@ -52,7 +52,7 @@ search often matched or exceeded the expert. On realistic code, three of
 five kernels showed no gain over XLA. On the two kernels with causal
 attention, a tool-using agent reached $1.8$--$3.2\times$ and
 $1.13$--$1.54\times$ by skipping the blocks of scores above the causal
-diagonal, a rewrite found independently by two model families. The main limitation is
+diagonal. Both model families produced this rewrite. The main limitation is
 scope: one GPU, five realistic kernels, and one to three runs per
 configuration.
 \end{abstract}
@@ -90,10 +90,10 @@ Our contributions are:
 \section{Related Work}
 % About 0.75 page. Compare each line of work to ours.
 \subsection{Hand-designed algorithmic rewrites}
-FlashAttention by Dao et al. \cite{dao2022flashattention} is a good example of manual algorithmic design optimization that brought significant speedups. Standard attention requires materialising the intermediate attention matrix $QK^T$in GPU memory before applying softmax. For long sequences, this matrix becomes large and requires substantial memory access. Data needs to be moved between the GPU's fast on-chip memory (SRAM) and high-bandwidth memory (HBM), and repeatedly reading and writing intermediate results causes slowdowns. FlashAttention addresses this by restructuring the attention computation using tiling, where the inputs are divided into smaller blocks that fit in the GPU's fast on-chip memory (SRAM). This reduces the need to repeatedly read and write intermediate results to high-bandwidth memory (HBM), while preserving the exact attention computation. The authors demonstrated significant speedups, including a 3x speedup on GPT-2 compared to standard attention. This demonstrates how redesigning an algorithm around hardware characteristics can achieve performance improvements beyond simply optimising the execution of the original operations.
+FlashAttention by Dao et al. \cite{dao2022flashattention} is a good example of manual algorithmic design optimization that brought significant speedups. Standard attention requires materialising the intermediate attention matrix $QK^T$ in GPU memory before applying softmax. For long sequences, this matrix becomes large and requires substantial memory access. Data needs to be moved between the GPU's fast on-chip memory (SRAM) and high-bandwidth memory (HBM), and repeatedly reading and writing intermediate results causes slowdowns. FlashAttention addresses this by restructuring the attention computation using tiling, where the inputs are divided into smaller blocks that fit in the GPU's fast on-chip memory (SRAM). This reduces the need to repeatedly read and write intermediate results to high-bandwidth memory (HBM), while preserving the exact attention computation. The authors demonstrated significant speedups, including a 3x speedup on GPT-2 compared to standard attention. This demonstrates how redesigning an algorithm around hardware characteristics can achieve performance improvements beyond simply optimising the execution of the original operations.
 
 \subsection{Machine-learning compilers}
-JAX \cite{jax} is a Python library that is designed for high performance numerical computing and machine learning models. It gives Numpy like interface to computations that run on CPU, GPU or TPU and has built in Just in Time (JIT) compilation via OpenXLA \cite{openxla}. XLA is an open source compiler designed for high performance computing and machine learning models through intermediate representations such as StableHLO and by optimizing computations graphs at lower level such as operation fusion, for example if a sequence of elementwise operations can be fused into a single kernel.
+JAX \cite{jax} is a Python library that is designed for high performance numerical computing and machine learning models. It provides a NumPy-like interface for computations on CPUs, GPUs, and TPUs and supports just-in-time (JIT) compilation through OpenXLA \cite{openxla}. XLA is an open source compiler designed for high performance computing and machine learning models through intermediate representations such as StableHLO and by optimizing computations graphs at lower level such as operation fusion, for example if a sequence of elementwise operations can be fused into a single kernel.
 
 
 JAX and the XLA compiler are effective at optimising the computations that have been written. However, they cannot change the algorithm itself. For instance, multiplying by a diagonal matrix is still treated as a matrix product unless the programmer has already written it using broadcasting. Similarly, a chain of matrix products may be evaluated in the order it appears, even when a different association would reduce the amount of work. These are the kinds of limitations that our agent tries to address by finding equivalent but more optimised computations. The agent rewrites the JAX program that is fed into it and then lets XLA compile the new version. The lowered program and runtime profile are used as feedback about what the compiler did and did not manage to optimize on its own.
@@ -402,7 +402,7 @@ We ran the experiments on one NVIDIA L4 GPU on a Google Cloud
 For the planted programs and realistic kernels, we used commit
 \texttt{6a612ed}. We increased the timeout for Claude from 120 to 900
 seconds so that longer replies could finish. The run records and the
-script for summarizing these results are in
+script for summarizing these results are in the project repository under
 \texttt{results/2026-11-14-gpu}.
 
 We tested each candidate on two inputs. The agent could see the first
@@ -695,8 +695,8 @@ and latency feedback. On each of the 13 single-rewrite programs, the best correc
 from two or three attempts with Gemini 3.6 Flash achieved at least 96\%
 of the expert rewrite's measured speedup. On the harder
 planted programs, a single call produced a correct candidate in only two of
-nine runs. Multi-call methods more often reached results near or above the
-expert, but no method consistently outperformed the others. The tool agent
+nine runs. Best of $n$ found a gain in all nine runs. The chain and tool agent each
+found a gain in eight. The largest speedup varied by program and run. The tool agent
 usually reached a comparable range in fewer calls: typically two to five,
 though one run used eleven.
 
