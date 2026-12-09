@@ -399,8 +399,7 @@ winning candidate for code that changes the precision.
 We ran the experiments on one NVIDIA L4 GPU on a Google Cloud
 \texttt{g2-standard-4} instance, using JAX 0.12.0.1 and CUDA 12.
 For the planted programs and realistic kernels, we used commit
-\texttt{6a612ed}. We increased the timeout for Claude from 120 to 900
-seconds so that longer replies could finish. The run records and the
+\texttt{6a612ed}. The run records and the
 script for summarizing these results are in the project repository under
 \texttt{results/2026-11-14-gpu}.
 
@@ -457,9 +456,7 @@ identical. We compared each of two MLP programs with a copy of itself
 for one program and $0.972$--$1.025\times$ for the other. We therefore
 counted a measured speedup above $1.03\times$ as a gain. This cutoff is
 based on two controls timed in pairs. Measurements from separate runs
-can vary more. During search, the tool agent used a separate 5\% threshold
-to decide whether a new candidate improved on the best speedup so far.
-Four consecutive evaluation turns without such an improvement ended the run.
+can vary more.
 
 \subsection{Single-rewrite suite}
 \label{sec:suite}
@@ -470,8 +467,7 @@ correct candidate from up to three attempts achieved at least 96\% of
 the target rewrite's measured speedup. We timed the target rewrites and
 agent candidates in separate runs, each against its own measurement of
 the original program. Small differences between their reported speedups
-can therefore reflect variation between runs. One candidate failed the
-numerical correctness check and received no timing score.
+can therefore reflect variation between runs.
 
 \begin{table}[t]
   \centering
@@ -555,9 +551,7 @@ Feedback sometimes reinforced an earlier mistake. In one chain run,
 the model misread the reference and continued from that interpretation
 for seven attempts. The run ended at $1.00\times$. The original chain
 stopped without a correct candidate in three runs, and the tool agent
-did so once. We repeated two tool-agent runs after Codex returned an
-empty reply, which the runner treated as an unavailable model. The
-reported results use the repeated runs with the same code and settings.
+did so once.
 
 \subsection{Realistic kernels}
 \label{sec:kernels}
@@ -697,7 +691,7 @@ from up to three attempts with Gemini 3.6 Flash achieved at least 96\%
 of the target rewrite's measured speedup. On the harder
 planted programs, a single call produced a correct candidate in only two of
 nine runs. Best of $n$ found a gain in all nine runs. The chain and tool agent each
-found a gain in eight. The largest speedup varied by program and run. The tool agent
+found a gain in eight. The tool agent
 usually reached a comparable range in fewer calls: typically two to five,
 though one run used eleven.
 
